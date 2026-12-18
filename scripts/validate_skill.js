@@ -1,0 +1,142 @@
+#!/usr/bin/env node
+"use strict";
+
+const fs = require("fs");
+const path = require("path");
+
+const SKILL_SPEC = {
+  "id": "017",
+  "slug": "web-storybook-visual-documentation",
+  "title": "Storybook Component Catalogs and Interaction Stories",
+  "description": "Builds comprehensive Storybook 8+ component documentation with CSF 3.0 stories, interactive `play` function tests, accessibility addon checks, and dark/RTL/viewport decorators.",
+  "category": "Frontend & Web Engineering",
+  "language": "en",
+  "nd30Compliant": false,
+  "inputsRequired": [
+    {
+      "field": "Storybook & Framework Version",
+      "detail": "Storybook version (e.g., 8.x), renderer (`@storybook/react-vite`, `nextjs`, `vue3-vite`), and styling setup."
+    },
+    {
+      "field": "Target Components",
+      "detail": "Components to document, including complex stateful widgets (dialogs, comboboxes, forms, tables)."
+    },
+    {
+      "field": "Global Decorators",
+      "detail": "Required theme providers, i18n/RTL wrappers, router mocks, or MSW API handlers."
+    },
+    {
+      "field": "Testing & CI Goals",
+      "detail": "Whether `play` interaction tests, `addon-a11y` assertions, or visual snapshots run in CI."
+    }
+  ],
+  "workflowSteps": [
+    {
+      "stepTitle": "Configure Preview Decorators and Global Toolbars",
+      "actions": [
+        "Set up `.storybook/preview.ts` with global CSS imports, theme switcher (`light`/`dark`), locale/RTL direction toolbar, and viewport presets.",
+        "Configure `tags: ['autodocs']` and clean `argTypes` controls for interactive documentation."
+      ]
+    },
+    {
+      "stepTitle": "Author CSF 3.0 Stories Across Variant Matrices",
+      "actions": [
+        "Write a `Primary` interactive story plus focused stories for `Loading`, `Error`, `Empty`, and `LongContentOverflow`.",
+        "Use `args` and `render` functions cleanly without duplicating boilerplate across variants."
+      ]
+    },
+    {
+      "stepTitle": "Add Deterministic Interaction `play` Functions",
+      "actions": [
+        "Use `within(canvasElement)`, `userEvent`, and `expect` from `@storybook/test` to open menus, fill inputs, submit forms, and assert DOM/ARIA changes.",
+        "Mock async network dependencies with `msw-storybook-addon` or `fn()` spies."
+      ]
+    },
+    {
+      "stepTitle": "Enforce Accessibility Checks in Stories",
+      "actions": [
+        "Enable `@storybook/addon-a11y` and verify zero WCAG violations across all component states, including open portals/modals.",
+        "Configure `parameters.a11y` only for documented, intentional exceptions if any exist."
+      ]
+    },
+    {
+      "stepTitle": "Verify Static Build and CI Test Execution",
+      "actions": [
+        "Run `storybook build` to confirm zero bundling errors and run `@storybook/test-runner` (or Vitest Storybook plugin) against the built stories.",
+        "Confirm visual snapshots are free of animation/timer flakiness."
+      ]
+    }
+  ],
+  "rules": [
+    "Determinism Rule: stories must never depend on `Date.now()`, `Math.random()`, or live external APIs without mocking.",
+    "State Coverage Rule: every interactive component requires at least Default, Disabled/Loading, Error, and Keyboard/Interaction (`play`) stories.",
+    "A11y Zero-Violation Gate: CI story tests should fail on new `serious` or `critical` axe-core violations."
+  ],
+  "pitfalls": [
+    "Leaving CSS animations running during visual snapshot capture, causing random 1px diff flakes.",
+    "Forgetting to mock Next.js `AppRouterContext` or `useRouter` in stories, crashing components that use navigation hooks.",
+    "Writing stories that only show the happy path while hiding error banners, validation states, and text truncation."
+  ],
+  "checklist": [
+    "Configured `.storybook/main.ts` and `.storybook/preview.ts` with theme/RTL toolbars.",
+    "CSF 3.0 `*.stories.tsx` files covering variants, edge cases, and `autodocs`.",
+    "Automated `play` interaction tests and `@storybook/addon-a11y` verification.",
+    "Passing `storybook build` and headless story test run."
+  ]
+};
+
+function buildTemplate() {
+  const tpl = {};
+  for (const item of SKILL_SPEC.inputsRequired) {
+    tpl[item.field] = "";
+  }
+  return tpl;
+}
+
+function validateInput(payload) {
+  const present = [];
+  const missing = [];
+  for (const item of SKILL_SPEC.inputsRequired) {
+    const val = payload[item.field];
+    if (val === undefined || val === null || String(val).trim() === "") missing.push(item.field);
+    else present.push(item.field);
+  }
+  const total = SKILL_SPEC.inputsRequired.length;
+  const score = total > 0 ? Math.round((present.length / total) * 1000) / 10 : 100;
+  return { slug: SKILL_SPEC.slug, ready: missing.length === 0, readinessPercent: score, presentFields: present, missingFields: missing };
+}
+
+function main() {
+  const args = process.argv.slice(2);
+  const tplIdx = args.indexOf("--template");
+  if (tplIdx !== -1 && args[tplIdx + 1]) {
+    const target = path.resolve(args[tplIdx + 1]);
+    fs.writeFileSync(target, JSON.stringify(buildTemplate(), null, 2) + "\n", "utf8");
+    console.log("Created template:", target);
+    return;
+  }
+  const valIdx = args.indexOf("--validate");
+  if (valIdx !== -1 && args[valIdx + 1]) {
+    const result = validateInput(JSON.parse(fs.readFileSync(path.resolve(args[valIdx + 1]), "utf8")));
+    console.log(JSON.stringify(result, null, 2));
+    if (!result.ready) process.exitCode = 2;
+    return;
+  }
+  if (args.includes("--checklist")) {
+    SKILL_SPEC.checklist.forEach((item, i) => console.log(`${i + 1}. [ ] ${item}`));
+    return;
+  }
+  console.log(JSON.stringify({
+    id: SKILL_SPEC.id,
+    slug: SKILL_SPEC.slug,
+    title: SKILL_SPEC.title,
+    category: SKILL_SPEC.category,
+    requiredFields: SKILL_SPEC.inputsRequired.map((x) => x.field),
+  }, null, 2));
+}
+
+if (require.main === module) {
+  main();
+}
+
+module.exports = { SKILL_SPEC, buildTemplate, validateInput };

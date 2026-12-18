@@ -1,0 +1,17 @@
+{
+  "name": "web-storybook-visual-documentation",
+  "displayName": "Storybook Component Catalogs and Interaction Stories (Tài liệu Component Storybook và Interaction Stories)",
+  "version": "1.0.0",
+  "author": {
+    "name": "Vietnam Enterprise Community Development Co., Ltd. (VBC)",
+    "url": "https://github.com/vbc-official"
+  },
+  "repository": "https://github.com/vbc-official/web-storybook-visual-documentation",
+  "homepage": "https://github.com/vbc-official",
+  "description": "Storybook Component Catalogs and Interaction Stories | Tài liệu Component Storybook và Interaction Stories - Xây dựng hệ thống tài liệu component Storybook 8+ toàn diện với stories CSF",
+  "logo": "assets/icon.svg",
+  "suggestedPrompts": [
+    "Apply web-storybook-visual-documentation (Tài liệu Component Storybook và Interaction Stories) to my current task",
+    "Validate inputs and checklist for web-storybook-visual-documentation"
+  ]
+}
